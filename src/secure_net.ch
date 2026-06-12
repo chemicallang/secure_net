@@ -30,7 +30,7 @@ public namespace net {
             var ret = mbedtls::ffi.mbedtls_https_request(
                 host.data(), port as u16,
                 req_data.data(), req_data.size(),
-                &mut response_data, &mut response_len,
+                &raw mut response_data, &raw mut response_len,
                 ca_cstr,
                 req_builder.timeout_secs
             );
@@ -43,7 +43,7 @@ public namespace net {
             buf.append_bytes(response_data, response_len);
             mbedtls::ffi.mbedtls_free_response(response_data);
 
-            var res_opt = http::read_response_incremental(0 as net::Socket, *buf, self.default_timeout_secs, self.max_response_header_bytes);
+            var res_opt = http::read_response_incremental(0 as net::Socket, &mut *buf, self.default_timeout_secs, self.max_response_header_bytes);
             if(res_opt is std::Option.None) {
                 delete buf;
                 return std::Result.Err<http::Response, std::string>(std::string::make_no_len("failed to parse HTTPS response"));
@@ -72,57 +72,57 @@ public namespace net {
             var u_opt = http::URL::parse(url_str);
             if(u_opt is std::Option.None) return std::Result.Err<http::Response, std::string>(std::string::make_no_len("invalid URL"));
             var Some(u) = u_opt else unreachable;
-            var rb = http::RequestBuilder("GET", std::replace(u, http::URL()));
+            var rb = http::RequestBuilder("GET", std::replace(&mut u, http::URL()));
             rb.timeout(self.default_timeout_secs);
-            return self.request(rb);
+            return self.request(&rb);
         }
 
         public func post(&self, url_str: &std::string_view, body: &std::string_view, content_type: *char = "text/plain") : std::Result<http::Response, std::string> {
             var u_opt = http::URL::parse(url_str);
             if(u_opt is std::Option.None) return std::Result.Err<http::Response, std::string>(std::string::make_no_len("invalid URL"));
             var Some(u) = u_opt else unreachable;
-            var rb = http::RequestBuilder("POST", std::replace(u, http::URL()));
+            var rb = http::RequestBuilder("POST", std::replace(&mut u, http::URL()));
             rb.set_body(body, content_type);
             rb.timeout(self.default_timeout_secs);
-            return self.request(rb);
+            return self.request(&rb);
         }
 
         public func put(&self, url_str: &std::string_view, body: &std::string_view, content_type: *char = "text/plain") : std::Result<http::Response, std::string> {
             var u_opt = http::URL::parse(url_str);
             if(u_opt is std::Option.None) return std::Result.Err<http::Response, std::string>(std::string::make_no_len("invalid URL"));
             var Some(u) = u_opt else unreachable;
-            var rb = http::RequestBuilder("PUT", std::replace(u, http::URL()));
+            var rb = http::RequestBuilder("PUT", std::replace(&mut u, http::URL()));
             rb.set_body(body, content_type);
             rb.timeout(self.default_timeout_secs);
-            return self.request(rb);
+            return self.request(&rb);
         }
 
         public func patch(&self, url_str: &std::string_view, body: &std::string_view, content_type: *char = "text/plain") : std::Result<http::Response, std::string> {
             var u_opt = http::URL::parse(url_str);
             if(u_opt is std::Option.None) return std::Result.Err<http::Response, std::string>(std::string::make_no_len("invalid URL"));
             var Some(u) = u_opt else unreachable;
-            var rb = http::RequestBuilder("PATCH", std::replace(u, http::URL()));
+            var rb = http::RequestBuilder("PATCH", std::replace(&mut u, http::URL()));
             rb.set_body(body, content_type);
             rb.timeout(self.default_timeout_secs);
-            return self.request(rb);
+            return self.request(&rb);
         }
 
         public func delete(&self, url_str: &std::string_view) : std::Result<http::Response, std::string> {
             var u_opt = http::URL::parse(url_str);
             if(u_opt is std::Option.None) return std::Result.Err<http::Response, std::string>(std::string::make_no_len("invalid URL"));
             var Some(u) = u_opt else unreachable;
-            var rb = http::RequestBuilder("DELETE", std::replace(u, http::URL()));
+            var rb = http::RequestBuilder("DELETE", std::replace(&mut u, http::URL()));
             rb.timeout(self.default_timeout_secs);
-            return self.request(rb);
+            return self.request(&rb);
         }
 
         public func head(&self, url_str: &std::string_view) : std::Result<http::Response, std::string> {
             var u_opt = http::URL::parse(url_str);
             if(u_opt is std::Option.None) return std::Result.Err<http::Response, std::string>(std::string::make_no_len("invalid URL"));
             var Some(u) = u_opt else unreachable;
-            var rb = http::RequestBuilder("HEAD", std::replace(u, http::URL()));
+            var rb = http::RequestBuilder("HEAD", std::replace(&mut u, http::URL()));
             rb.timeout(self.default_timeout_secs);
-            return self.request(rb);
+            return self.request(&rb);
         }
     }
 }
